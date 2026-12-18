@@ -14,7 +14,12 @@
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const keys = new Set();
-  const taps = new Map();
+  const mobileUI=matchMedia('(pointer: coarse), (max-width: 600px), (any-pointer: coarse) and (max-width: 1024px)');
+  const touch=new TouchControls(game,()=>field);
+  let field, compact=false, assisted=load('steering')!=='hold';
+  const savedPace=Number(load('pace'));
+  let pace=[60,75,100].includes(savedPace)?savedPace:null;
+  let lastCharge;
   const panels = { guide: $('guide'), paused:$('pausePanel'), over:$('endPanel'),
     levels:$('levelPanel'), characters:$('heroPanel'), board:$('boardPanel') };
   const heroes = [
@@ -143,19 +148,45 @@
     sound.play('click');
   }
 
+  function refreshPreferences() {
+    const current=pace??(mobileUI.matches?75:100);
+    for(const button of $('pace').children) button.setAttribute('aria-pressed',Number(button.dataset.pace)===current);
+    for(const button of $('steering').children) button.setAttribute('aria-pressed',button.dataset.steer===(assisted?'aim':'hold'));
+    $('touchTip').textContent=assisted?'Tap an island or drag to steer':'Hold either side to steer';
+    $('touchGuide').textContent=assisted?'Jump automatically. Tap an island or drag to steer. Change speed in Pause.':'Jump automatically. Hold either side to steer. Change speed in Pause.';
+  }
+  for (const button of $('pace').children) button.onclick=()=>{
+    pace=Number(button.dataset.pace);
+    save('pace',pace);
+    refreshPreferences();
+    sound.play('click');
+  };
+  for (const button of $('steering').children) button.onclick=()=>{
+    assisted=button.dataset.steer==='aim';
+    save('steering',button.dataset.steer);
+    refreshPreferences();
+    sound.play('click');
+  };
   function resize() {
-    w = game.clientWidth; h = game.clientHeight;
-    if (!w || !h) return;
-    ratio = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.round(w*ratio);
-    canvas.height = Math.round(h*ratio);
-    scale = Math.min(w/420,h/700);
-    unit = Math.min(w/470,h/820,1.56);
-    if (!$('menu').hidden) logo = $('wordmark').getBoundingClientRect();
+    const width=game.clientWidth,height=game.clientHeight;
+    if (!width || !height) return;
+    const density=Math.min(mobileUI.matches?1.5:2,window.devicePixelRatio||1);
+    if (w===width && h===height && ratio===density) return;
+    const rotated=w && (w>h)!==(width>height);
+    w=width;
+    h=height;
+    ratio=density;
+    compact=mobileUI.matches && w>h && h<=540;
+    canvas.width=Math.round(w*ratio);
+    canvas.height=Math.round(h*ratio);
+    scale=Math.min(w/420,h/700);
+    unit=Math.min(w/470,h/820,1.56);
+    if (!$('menu').hidden) logo=$('wordmark').getBoundingClientRect();
     if (run && (view==='play' || view==='paused')) {
-      const [width,height]=dimensions();
-      run.resize(width,height);
-      scoreboard.resize(width,height);
+      const dims=dimensions();
+      run.resize(...dims);
+      scoreboard.resize(...dims);
+      if(rotated && (mobileUI.matches || navigator.maxTouchPoints>0)) pause();
     }
     draw();
   }
@@ -164,6 +195,7 @@
   }
   new ResizeObserver(resize).observe(game);
   addEventListener('resize',resize);
+  mobileUI.addEventListener('change',()=>{refreshPreferences();resize();});
   function setView(next) {
     view = next;
     game.dataset.view = next;
@@ -286,11 +318,17 @@
     const remain=Math.max(0,run.readyAt-run.time);
     const busy=remain>0 || !!run.boost || run.boss?.hp===0;
     const power=$('power');
-    power.classList.toggle('recharging',busy);
-    power.style.setProperty('--charge',Math.round(100*(1-remain/run.power.cooldown))+'%');
+    const charge=Math.round(100*(1-remain/run.power.cooldown));
+    if(charge!==lastCharge) {
+      power.style.setProperty('--charge',charge+'%');
+      lastCharge=charge;
+    }
     const timer=run.boost?'Boost':remain>0?Math.ceil(remain)+'s':'';
     if ($('cooldown').textContent!==timer) $('cooldown').textContent=timer;
-    if (power.getAttribute('aria-disabled')!==String(busy)) power.setAttribute('aria-disabled',busy);
+    if (power.getAttribute('aria-disabled')!==String(busy)) {
+      power.classList.toggle('recharging',busy);
+      power.setAttribute('aria-disabled',busy);
+    }
 
     if (lastHearts!==run.hearts) {
       const bar=$('hearts');
@@ -312,7 +350,9 @@
         game.dataset.zone = zone;
         const prefix=startZone || bossOnly?'Practice':'Lv. '+(zone+1);
         const label=prefix+' · '+level.name;
-        $('levelName').textContent=label;
+        const title=document.createElement('span');
+        title.textContent=' · '+level.name;
+        $('levelName').replaceChildren(prefix,title);
         document.querySelectorAll('.statusLevel').forEach(el=>el.textContent=label);
         if (lastZone!==-1) {
           const reward=!startZone && !bossOnly && personalAtStart<level.start;
@@ -364,7 +404,9 @@
   }));
   function atmosphere(t) {
     const rise = run ? run.camera.y*.12*scale : 0;
-    for (const p of flecks) {
+    const count=mobileUI.matches?24:flecks.length;
+    for (let i=0;i<count;i++) {
+      const p=flecks[i];
       const snow=run && lastZone===2;
       const x = (p.x*w+Math.sin(t*p.rate*20+p.y*12)*(snow?42:10)+w)%w;
       const y = ((p.y + t*p.rate*(snow?7:-1))*h+rise + 9999*h)%h;
@@ -482,10 +524,10 @@
   function titleScene(t) {
     const cx = w/2;
     const mobile = w/h<.91;
-    const top = h*(h<540 ? .49 : mobile ? .505 : .503) + Math.sin(t*2)*3*unit;
+    const top = h*(h<540 && w>h ? .49 : mobile ? .505 : .503) + Math.sin(t*2)*3*unit;
     const base = Math.min(296*unit,w*.59);
     const pos = mobile ? .129:.181;
-    const small = mobile ? w*.20 : Math.min(w*.155,136*unit);
+    const small = mobile ? Math.min(w*.20,h*.105) : Math.min(w*.155,136*unit);
     const outer = [
       [pos*w, h*(mobile ? .585 : .475), 1.02],
       [w*(1-pos), h*(mobile ? .401 : .418), .85]
@@ -520,6 +562,7 @@
 
   function burst(x,y,colors,amount,spread) {
     if (reduced.matches) return;
+    if (mobileUI.matches) amount=Math.ceil(amount*.6);
     for(let i=0;i<amount;i++) {
       effects.push({x,y, dx:(Math.random()-.5)*spread, dy:Math.random()*spread*.62,
         life: .27+Math.random()*.24, start:run.time, size:2+Math.random()*5, color:colors[i%colors.length]});
@@ -605,10 +648,17 @@
     // Widen the view for a high double hop to keep the hero below the HUD.
     const peak=boss?Math.max(0,run.pos.y-boss.floor-225):0;
     const arenaHeight=reduced.matches?790:580+peak*1.85;
-    const zoom=boss?Math.min(w/438,h/arenaHeight,2.65):scale;
+    // In short landscape windows, enlarge the useful part of the field and
+    // follow the hero horizontally. The simulation and replay dimensions stay fixed.
+    const zoom=boss?Math.min(w/438,h/arenaHeight,2.65):compact?h/515:scale;
     const vw=w/zoom, vh=h/zoom;
-    const screenY = boss ? y=>vh*.715-(y-boss.floor) : y=>run.height-(y-run.camera.y);
-    const sx = boss?vw/2:run.width/2-run.camera.x;
+    const edge=Math.max(0,(run.arena-vw)/2);
+    const cam=compact?Math.max(-edge,Math.min(edge,run.pos.x)):run.camera.x;
+    const sx=vw/2-(boss?0:cam);
+    const crop=compact?(run.height-vh)*.7:0;
+    const floor=boss?vh*.715+boss.floor:run.height+run.camera.y-crop;
+    const screenY=y=>floor-y;
+    field={zoom,center:sx*zoom,floor:floor*zoom};
     ctx.scale(zoom,zoom);
     const t = run.time;
     if (boss) drawArena(ctx,run,vw,vh,platform,drawWarning,reduced.matches,drawHeart);
@@ -620,6 +670,18 @@
       platform(x,y+dy,p.width,p.type,age);
       if (p.star) drawStar(x,y-41,30,t+p.row);
       if (p.heart) drawHeart(x+p.heartOffset,y-41,t+p.row);
+      if (touch.aim?.platform===p && view==='play') {
+        // Pixel brackets keep the selected landing visible around a fingertip.
+        for (const side of [-1,1]) {
+          ctx.fillStyle='#14204a';
+          const edge=x+side*(p.width/2+4);
+          ctx.fillRect(edge-4,y-6,8,17);
+          ctx.fillRect(edge+4*side,y-6,-17*side,8);
+          ctx.fillStyle='#fff76c';
+          ctx.fillRect(edge-2,y-4,4,13);
+          ctx.fillRect(edge+2*side,y-4,-13*side,4);
+        }
+      }
     }
     const b = run.pos;
     const x = b.x+sx, y=screenY(b.y);
@@ -632,6 +694,17 @@
       if(t<run.freezeUntil) frostRing(ctx,fx,fy,28);
       // Signal the upcoming danger while there's still room to steer away.
       if (!guarded && y-fy>42 && y-fy<190 && Math.abs(x-fx)<125) drawWarning(fx,fy-35);
+    }
+    if (touch.aim && !touch.aim.platform && view==='play') {
+      const wall=boss?183:run.arena/2-12;
+      const goal=sx+Math.max(-wall,Math.min(wall,touch.aim.x));
+      if (Math.abs(x-goal)>22) {
+        const dy=y-22;
+        ctx.fillStyle='#15285d';
+        ctx.fillRect(goal-7,dy-4,14,8); ctx.fillRect(goal-4,dy-7,8,14);
+        ctx.fillStyle='#fff891';
+        ctx.fillRect(goal-5,dy-2,10,4); ctx.fillRect(goal-2,dy-5,4,10);
+      }
     }
     if (run.boost && !reduced.matches) {
       for (let n=0;n<9;n++) {
@@ -689,10 +762,12 @@
     const elapsed = Math.min(.08, Math.max(0,(now - (frameTime || now))/1000));
     frameTime = now;
     if (view==='play') {
-      remaining+=elapsed;
-      const input=axis();
+      // Pace changes real time between steps, never the physics or replay clock.
+      remaining+=elapsed*(pace??(mobileUI.matches?75:100))/100;
       while (remaining>=step && view==='play') {
         remaining-=step;
+        const input=axis();
+        touch.paint(input);
         scoreboard.tick(input,wantPower);
         run.advance(step,input,wantPower);
         wantPower=false;
@@ -709,29 +784,19 @@
   }
 
   function axis() {
-    const touch=[...taps.values()].at(-1);
-    if (touch) return touch;
-    const left = keys.has('ArrowLeft') || keys.has('KeyA');
-    const right = keys.has('ArrowRight') || keys.has('KeyD');
-    return Number(right)-Number(left);
+    const left=keys.has('ArrowLeft') || keys.has('KeyA');
+    const right=keys.has('ArrowRight') || keys.has('KeyD');
+    return left || right ? Number(right)-Number(left) : touch.axis(run);
   }
   function clearInput() {
     wantPower=false;
     keys.clear();
-    taps.clear();
-    showTouch();
+    touch.clear();
   }
-  function showTouch() {
-    $('left').classList.toggle('held',axis()<0);
-    $('right').classList.toggle('held',axis()>0);
-  }
-  function steer(e) {
-    taps.set(e.pointerId,e.clientX < w/2 ? -1 : 1);
-    showTouch();
-  }
-  function release(e) {
-    taps.delete(e.pointerId);
-    showTouch();
+  for (const [id,direction] of [['left',-1],['right',1]]) {
+    $(id).onclick=e=>{
+      if (e.detail===0 && view==='play') touch.target(run,run.pos.x+direction*86);
+    };
   }
   function triggerPower() {
     if(view==='play' && run.readyAt<=run.time && !run.boost && run.boss?.hp!==0) wantPower=true;
@@ -744,11 +809,13 @@
   game.addEventListener('pointerdown',e=>{
     if (view!=='play' || e.target.closest('header,dialog,#ability') || e.button!==0) return;
     e.preventDefault();
-    game.setPointerCapture(e.pointerId);
-    steer(e);
+    $('hint').hidden=true;
+    touch.press(run,e,assisted && (mobileUI.matches || e.pointerType!=='mouse'));
   });
-  game.addEventListener('pointermove',e=>{ if(taps.has(e.pointerId)) steer(e); });
-  for(const name of ['pointerup','pointercancel','lostpointercapture']) game.addEventListener(name,release);
+  game.addEventListener('pointermove',e=>{ if(view==='play') touch.move(run,e); });
+  for(const name of ['pointerup','pointercancel','lostpointercapture']) {
+    game.addEventListener(name,e=>touch.release(run,e,assisted));
+  }
   game.addEventListener('contextmenu',e=>e.preventDefault());
 
   const full = $('fullscreen');
@@ -783,8 +850,9 @@
     }
     if (view==='play' && ['KeyA','KeyD','ArrowLeft','ArrowRight'].includes(e.code)) {
       e.preventDefault();
+      touch.clear();
       keys.add(e.code);
-      showTouch();
+      $('hint').hidden=true;
       return;
     }
     if (e.code==='Escape') {
@@ -804,7 +872,7 @@
       else if(view==='paused') resume();
     }
   });
-  document.addEventListener('keyup',e=>{ keys.delete(e.code);showTouch(); });
+  document.addEventListener('keyup',e=>{ keys.delete(e.code); });
   window.addEventListener('blur',()=>{ clearInput();pause(); });
   window.addEventListener('pagehide',()=>{
     if (run && !startZone && !bossOnly && run.meters>best) save('height',run.meters);
@@ -833,6 +901,7 @@
   showHero();
   drawHurdle($('foeSample').getContext('2d'),'puff',48,35,54,.2);
   showBest();
+  refreshPreferences();
   updateSound();
   resize();
   requestAnimationFrame(frame);

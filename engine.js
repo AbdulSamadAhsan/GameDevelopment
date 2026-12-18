@@ -239,6 +239,21 @@
         }
       }
     }
+    // Predict where neutral input would stop the hero. steer() reduces speed
+    // before moving each tick, so the remaining steps form an arithmetic sum.
+    steerTo(targetX,previousAxis=0,dt=1/120) {
+      if (!Number.isFinite(targetX) || !Number.isFinite(dt) || dt<=0) return 0;
+      const wall=this.boss ? 183 : this.arena/2-12;
+      const {x,vx}=this.pos;
+      const speed=Math.abs(vx);
+      const drag=(this.gliding ? 860 : 3030)*dt;
+      const steps=Math.floor(speed/drag);
+      const coast=Math.sign(vx)*steps*(speed-drag*(steps+1)/2)*dt;
+      const error=clamp(targetX,-wall,wall)-clamp(x+coast,-wall,wall);
+      // A slightly larger threshold to restart ignores minor finger jitter.
+      const band=(this.gliding ? 5.2 : 2.6)+(previousAxis===0 ? 4 : 0);
+      return Math.abs(error)<=band ? 0 : Math.sign(error);
+    }
     steer(dt,axis,wall) {
       const b=this.pos;
       const dash=this.time<this.dashUntil;

@@ -6,7 +6,11 @@ Skyhop uses HTML, CSS, Canvas, plain JavaScript and Web Audio. The optional shar
 
 ## Play
 
-Use the arrow keys, A and D, or hold either side of the screen. Jumping is automatic. Red springs launch you higher. P pauses the game, M toggles sound and F toggles full screen on supported browsers.
+Jumping is automatic. Red springs launch you higher.
+
+- **On a phone**, tap the island you want to reach. Yellow brackets mark the target. Your character steers toward it and slows down near the center. Drag anywhere in the playfield to line up a jump or dodge. Tap an arrow for a short step or hold it to move continuously. You can use your power with a second finger.
+- **In Pause**, choose 60%, 75% or 100% speed. Phones start at 75% and desktops at 100%. The game saves your choice in this browser. On touchscreens, you can also select Hold sides for classic steering. Rotating a phone pauses the game while you reposition your hands.
+- **With a keyboard**, use the arrow keys or A and D. P pauses the game, M toggles sound and F toggles full screen on supported browsers.
 
 Critters now sweep across the jumping route. Watch for yellow warning marks. Dodge or land on a critter for a bonus jump and a star. Each collision costs one of your three hearts and activates a short shield. Collect five stars for a protected boost and one missing heart. Falling off the screen or losing all three hearts ends the climb.
 
@@ -54,7 +58,8 @@ Use Node.js 22 or newer. From the unpacked directory run `npm ci`, then `node --
 
 For a complete deployment, use Vercel's Other framework preset and connect a private Blob store to the project. Vercel provides BLOB_READ_WRITE_TOKEN to the function. Keep the token server-side. Production and preview environments use separate leaderboard files. Use Vercel CLI's `vercel dev` with a linked project for local function development.
 
-- index.html, game.css, arcade.css and battle.css define the game, menus and touch controls.
+- index.html, game.css, arcade.css, battle.css and mobile.css define the game, menus and touch controls.
+- touch.js translates taps and drags to left and right inputs. Changing the pace adjusts time between steps. Every speed uses the same movement limits, collision rules and replay format.
 - engine.js contains the shared fixed-step simulation for climbs, character abilities and boss fights.
 - game.js handles gameplay, unlocks, rendering and controls.
 - scores.js records completed runs and provides the leaderboard interface.

@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="game.css">
   <link rel="stylesheet" href="arcade.css">
   <link rel="stylesheet" href="battle.css">
+  <link rel="stylesheet" href="mobile.css">
   <script src="audio.js" defer></script>
   <script src="bunny.js" defer></script>
   <script src="friends.js" defer></script>
@@ -21,6 +22,7 @@
   <script src="logo.js" defer></script>
   <script src="engine.js" defer></script>
   <script src="scores.js" defer></script>
+  <script src="touch.js" defer></script>
   <script src="game.js" defer></script>
 </head>
 <body>
@@ -148,7 +150,7 @@
     </div>
     <div id="hint" hidden>
       <span class="keyboard"><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> to move</span>
-      <span class="finger">Hold either side to move</span>
+      <span class="finger" id="touchTip">Tap an island or drag to steer</span>
     </div>
     <div id="message" role="status" aria-live="polite"></div>
 
@@ -158,7 +160,7 @@
       <div class="guide-row">
         <canvas id="sample" width="70" height="70" aria-hidden="true"></canvas>
         <p class="keyboard">Jump automatically. Use arrow keys or A and D to steer.</p>
-        <p class="finger">Jump automatically. Hold either side to steer.</p>
+        <p class="finger" id="touchGuide">Tap an island or drag to steer. Use the arrows for manual control.</p>
       </div>
       <div class="guide-row">
         <canvas id="foeSample" width="96" height="70" aria-hidden="true"></canvas>
@@ -225,6 +227,23 @@
       <h2 id="paused">Paused</h2>
       <p class="statusLevel"></p>
       <p class="stat">Height <strong id="current"></strong></p>
+      <div id="preferences">
+        <div class="option" role="group" aria-labelledby="paceLabel">
+          <span id="paceLabel">Game speed</span>
+          <div class="segmented" id="pace">
+            <button data-pace="60">60%</button>
+            <button data-pace="75">75%</button>
+            <button data-pace="100">100%</button>
+          </div>
+        </div>
+        <div class="option" id="controlOption" role="group" aria-labelledby="controlLabel">
+          <span id="controlLabel">Touch controls</span>
+          <div class="segmented" id="steering">
+            <button data-steer="aim">Tap &amp; drag</button>
+            <button data-steer="hold">Hold sides</button>
+          </div>
+        </div>
+      </div>
       <button class="button primary" id="resume"><svg aria-hidden="true"><use href="#play"/></svg>Resume</button>
       <button class="button secondary home">Main menu</button>
     </dialog>

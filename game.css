@@ -124,7 +124,7 @@ strong { color: #ffec7b; font-weight: 400 }
   .tools { margin-left:auto }
   .close { right:.2em }
 }
-@media (max-height: 540px) {
+@media (max-height: 540px) and (orientation:landscape) {
   :root { --control: 40px; --top: max(10px,env(safe-area-inset-top)); --edge: 14px }
   .tools { gap:7px }
   .best { font-size: 21px }

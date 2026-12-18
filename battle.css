@@ -52,7 +52,7 @@
   #bossHud { top:max(19%,128px); font-size:clamp(24px,7.4vw,36px) }
   #battleTip { font-size:.73em }
 }
-@media(max-height:540px) and (min-width:501px) {
+@media(max-height:540px) and (orientation:landscape) {
   .fighting #score { display:none }
   #bossHud { top:var(--top); font-size:clamp(16px,4.9vh,23px) }
   #battleTip { font-size:.88em }
@@ -84,7 +84,7 @@
   #maps canvas.foe { height:34px }
   dialog.picker { padding:.72em .58em; font-size:19px }
 }
-@media(max-height:540px) {
+@media(max-height:540px) and (orientation:landscape) {
   #maps .pick { height:clamp(106px,34vh,162px) }
   #maps canvas.foe { height:clamp(31px,11vh,56px) }
   #guide { width:min(94vw,720px); font-size:clamp(15px,5.2vh,20px); padding:.54em .8em .72em }

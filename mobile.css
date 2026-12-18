@@ -1,0 +1,175 @@
+/* Speed is available to everyone. Only show the steering choice for touch. */
+#preferences { margin:.63em 0 .16em; font-size:.94em }
+.option { margin-top:.56em }
+.option > span { display:block; margin-bottom:.22em; color:#e0efff }
+.segmented { display:flex; padding:4px; gap:4px; background:#102658; border-radius:13px }
+.segmented button {
+  flex:1; min-height:44px; border-radius:9px; line-height:1; white-space:nowrap;
+  color:#d5ebff; font-size:1em; touch-action:manipulation;
+}
+.segmented button[aria-pressed=true] {
+  color:#112251; background:linear-gradient(#ffec76 0 50%,#ffd12f 50%);
+  box-shadow:inset 0 3px #fff5ac,inset 0 -4px #ec9d26;
+}
+#controlOption { display:none }
+@media (pointer:coarse),(max-width:600px),(any-pointer:coarse) and (max-width:1024px) {
+  :root {
+    --dock:max(14px, calc(env(safe-area-inset-bottom) + 6px), 2.8dvh);
+    --reach:clamp(56px,8.7dvh,76px);
+    --pad-l:max(env(safe-area-inset-left),3.5vw);
+    --pad-r:max(env(safe-area-inset-right),3.5vw);
+    --top:max(12px,calc(env(safe-area-inset-top) + 3px),2.2dvh);
+    --control:clamp(44px,11vw,58px);
+  }
+  html,body,main { overscroll-behavior:none }
+  main { -webkit-touch-callout:none }
+  main button { -webkit-user-select:none; user-select:none }
+  #controlOption { display:block }
+  .keyboard { display:none }
+  .finger { display:inline }
+  .touch { display:flex; left:var(--pad-l); right:var(--pad-r); bottom:var(--dock) }
+  .touch button {
+    width:min(23vw,112px); height:var(--reach); font-size:clamp(33px,10.2vw,48px); opacity:1;
+    border-radius:16px; background:linear-gradient(#407bddfa,#2556afed); padding-bottom:3px;
+    box-shadow:inset 0 3px #8cc6ff,inset 0 -5px #193d84,0 4px #142952,0 7px #17264b44;
+  }
+  .touch button svg { filter:drop-shadow(0 3px #163688) }
+  .touch button.held {
+    transform:translateY(3px); background:linear-gradient(#fff17a,#ffc62b); color:#10254c;
+    box-shadow:inset 0 3px #fffcd2,inset 0 -4px #f09321,0 2px #142952;
+  }
+  .touch button.held svg { filter:none }
+  #ability { bottom:var(--dock) }
+  #power {
+    height:var(--reach); width:min(40vw,186px); font-size:clamp(16px,5vw,24px);
+    line-height:.93; gap:.15em; padding:0 .24em .14em; border-radius:16px;
+    box-shadow:inset 0 3px #ffffff72,0 4px #142952,0 7px #17264b44;
+  }
+  #powerName { text-wrap:balance }
+  #cooldown { flex-shrink:0 }
+  #power svg { width:1.2em; height:1.35em }
+  #hint {
+    font-size:clamp(17px,5.4vw,24px); bottom:auto; top:max(24%,calc(var(--top) + 116px));
+    line-height:1.05; padding:.34em .7em .42em; color:white; background:#122b61ec;
+    border:2px solid #76beff; border-radius:12px; box-shadow:0 3px #12367875;
+  }
+  #message { bottom:auto; top:max(22%,calc(var(--top) + 108px)) }
+  #pausePanel { width:min(92vw,390px); padding: .94em .9em 1.1em; font-size:clamp(20px,3dvh,26px) }
+  #pausePanel .button { width:100% }
+  #pausePanel .primary { --size:clamp(31px,4.3dvh,42px) }
+  #pausePanel .secondary { --size:clamp(25px,3.6dvh,33px) }
+  dialog { max-height:min(94dvh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 14px)); overflow-y:auto; scrollbar-width:thin }
+  dialog .close, #heroPanel .close, #boardPanel .close {
+    display:grid; place-items:center; width:44px; height:44px; right:4px; top:4px; line-height:1;
+  }
+  dialog button { touch-action:pan-y }
+  #refresh,#remove { min-height:40px }
+  #boardPanel #nickname { user-select:text; -webkit-user-select:text; touch-action:manipulation }
+  #boardPanel #post { min-height:44px }
+  #endPanel .button { min-height:44px }
+  .modes button { min-height:42px }
+  #newBest { margin-bottom:.18em }
+  /* Give the hero and platforms the full contrast of the sky below the HUD. */
+  main[data-view="play"]:not(.fighting) #scene { mask-image:linear-gradient(transparent,#000 16%) }
+}
+@media (max-width:600px) and (orientation:portrait) {
+  .tools { gap:clamp(5px,1.7vw,10px) }
+  header { left:max(3.5vw,env(safe-area-inset-left)); right:max(3.5vw,env(safe-area-inset-right)) }
+  #levelHud { top:calc(var(--control) + 14px); height:31px; min-width:0; font-size:clamp(16px,4.5vw,21px) }
+  #hearts { left:calc(100% + 10px) }
+  #score { display:flex; align-items:center; height:var(--control); gap:7px; font-size:clamp(29px,8.75vw,40px) }
+  #stars { gap:1px; margin:0 }
+  #stars img { height:clamp(14px,4.05vw,21px); width:clamp(14px,4.05vw,21px) }
+  #bossHud { top:max(17.8%,calc(var(--top) + var(--control) + 62px)) }
+  #battleTip { max-width:96vw }
+}
+@media(max-width:374px) and (orientation:portrait) {
+  #score { align-items:flex-start; flex-direction:column; gap:4px; justify-content:center }
+  #score span { font-size:.98em }
+  .best { font-size:clamp(18px,6.4vw,22px) }
+  #heroPanel h2, #boardPanel h2 { font-size:1.58em }
+}
+@media (max-height:650px) and (orientation:portrait) {
+  #endPanel { font-size:19px; padding:.7em 1em .96em }
+  #endPanel .button { margin-top:.38em }
+  #pausePanel { padding:.64em .9em .96em }
+  .option, #preferences { margin-top:.34em }
+  #guide { padding:.68em .75em .95em; font-size:18px }
+  #guide .guide-row { margin:.34em 0 }
+  #levelPanel .pick { height:116px }
+  #maps canvas.foe { height:32px }
+  #crew .pick canvas { height:44px }
+  .pick-grid { margin:.45em auto }
+  dialog.picker { padding:.78em .58em; font-size:18px }
+  .picker h2, #guide h2 { margin-bottom:.24em }
+  #bossHud { font-size:22px }
+  #hint { top:calc(var(--top) + 105px) }
+}
+@media(max-height:540px) and (orientation:portrait) {
+  #choices { top:63% }
+  #choices .primary { --size:clamp(27px,7.3dvh,38px) }
+  #choices #arcade button { height:2.7em }
+  .pick-grid { gap:8px }
+  #maps .pick { height:103px }
+  #maps canvas.foe { height:27px }
+  #levelPanel .footnote { font-size:.8em }
+  #boardPanel { padding:.7em }
+  #pausePanel,#endPanel { font-size:18px }
+  #heroPanel .pick span:last-child { margin-top:0 }
+}
+@media(min-width:601px) and (max-width:950px) and (min-height:541px) {
+  #bossHud { top:calc(var(--top) + var(--control) + 44px) }
+  .bossPlate { width:min(64vw,12em) }
+  .fighting #score { display:block }
+  #bossHud { font-size:clamp(23px,3.7dvh,35px) }
+}
+@media(max-height:540px) and (orientation:landscape) {
+  :root { --control:44px; --top:max(9px,env(safe-area-inset-top)); --dock:max(12px,calc(env(safe-area-inset-bottom) + 4px)) }
+  header { left:max(12px,env(safe-area-inset-left)); right:max(12px,env(safe-area-inset-right)) }
+  #pausePanel { width:min(94vw,610px); padding:.48em .75em .82em; font-size:18px }
+  #pausePanel .stat { display:none }
+  #pausePanel .button { display:inline-flex; width:46%; margin:.38em 1% 0; height:45px; --size:25px }
+  #pausePanel #preferences { display:flex; gap:.7em; margin:.18em 0 0 }
+  #preferences .option { flex:1; margin:0 }
+  #pausePanel .statusLevel { margin-bottom:.22em }
+  #pausePanel h2 { margin-bottom:.12em; font-size:1.7em }
+  #hint { top:calc(var(--top) + 64px); font-size:17px; bottom:auto }
+  #message { top:27%; font-size:20px }
+  #bossHud { top:var(--top) }
+  .bossPlate { width:min(35vw,11.8em) }
+  #endPanel .button { font-size:17px }
+  #boardPanel { padding:.44em .9em }
+  #boardPanel .subtitle { line-height:.9 }
+  #refresh { min-height:32px }
+  #boardPanel #table { max-height:25dvh }
+}
+@media (orientation:landscape) and (max-height:540px) and (pointer:coarse),
+       (orientation:landscape) and (max-height:540px) and (max-width:600px) {
+  .touch { left:max(12px,env(safe-area-inset-left)); right:auto; gap:9px }
+  .touch button { height:clamp(50px,16dvh,70px); width:clamp(59px,12vw,92px); font-size:32px; border-radius:14px }
+  #ability { width:auto; left:auto; right:max(12px,env(safe-area-inset-right)) }
+  #power { height:clamp(50px,16dvh,70px); width:clamp(118px,22vw,160px); font-size:clamp(17px,3vw,23px); border-radius:14px }
+  #score { font-size:32px }
+  main[data-view="play"]:not(.fighting) #scene { mask-image:linear-gradient(transparent 5%,#000 25%) }
+  .tools { gap:6px }
+  #levelHud { height:37px; font-size:16px; min-width:0 }
+}
+
+@media (orientation:landscape) and (max-width:680px) and (max-height:540px) {
+  h1 { width:min(79vh,max(155px,calc(100vw - 326px))) }
+  #levelHud { max-width:calc(31vw - 16px); text-overflow:ellipsis }
+  #levelName { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  #battleTip { max-width:55vw; font-size:14px }
+}
+@media (orientation:landscape) and (max-width:530px) {
+  .fighting #levelHud { min-width:0; width:27vw; font-size:15px; margin-top:3px }
+  .fighting #levelName { text-align:center }
+  #levelName span { display:none }
+  .fighting .bossPlate { width:34vw; font-size:15px }
+  .fighting #fullscreen { display:none }
+  #arcade button { max-width:27vw }
+}
+@media (orientation:landscape) and (min-height:541px) and (max-width:950px) {
+  :root { --control:45px }
+  #bossHud { top:calc(var(--top) + 80px) }
+}
