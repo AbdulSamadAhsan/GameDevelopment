@@ -116,7 +116,7 @@
     c.restore();
   }
 
-  function drawArena(c,game,vw,vh,platform,warn,reduced) {
+  function drawArena(c,game,vw,vh,platform,warn,reduced,drawHeart) {
     const boss=game.boss, i=game.stage, pos=game.pos;
     const floor=vh*.715;
     const t=reduced?0:boss.age;
@@ -157,6 +157,7 @@
     }
     c.globalAlpha=1;
     for (const a of boss.attacks) attack(c,a,i,boss,warn,frozen);
+    if (boss.hp && boss.heart) drawHeart(boss.heart.x,-boss.heart.y,game.time);
     const state=game.time<boss.hurtUntil?'hurt':boss.attacks.length?'charge':'idle';
     const size=boss.hp?92:92*Math.max(0,(boss.clearAt-game.time-.36)/.6);
     if (size>3) {

@@ -10,6 +10,10 @@ Use the arrow keys, A and D, or hold either side of the screen. Jumping is autom
 
 Critters now sweep across the jumping route. Watch for yellow warning marks. Dodge or land on a critter for a bonus jump and a star. Each collision costs one of your three hearts and activates a short shield. Collect five stars for a protected boost and one missing heart. Falling off the screen or losing all three hearts ends the climb.
 
+## Collecting hearts
+
+Look for a red heart with a white plus on the third platform of each level and every six platforms after that. A boss also drops a heart when half its health is gone. Touch a pickup to restore one missing heart and gain a half-second shield. You can have up to three hearts. At full health the pickup stays in place until you need it or leave the area.
+
 ## Boss battles
 
 At the end of each level, steer above the boss and bounce on its crown. Avoid red lanes before the attack lands. Your score stays one meter short of the gate until you win. Each win restores one missing heart. A star boost cannot skip a boss. Beating Solaris opens an endless climb in Starfall.
@@ -38,9 +42,9 @@ Pick a character under Characters. Press Space or tap the lightning button durin
 
 After a climb ends, open Leaderboard and choose a public nickname to post your best eligible run. Height determines rank and stars break ties. The board keeps up to 50 scores, with one per browser profile. Select Remove my score and confirm in the same browser to remove it.
 
-The boss update keeps published scores, personal bests and unlocks. A climb that was saved locally under the earlier rules can no longer be submitted. Finish a new climb from Sky Meadow to record a replay with powers and boss battles.
+The heart update preserves published scores, personal bests, unlocks and unposted replays from the boss update. The server checks those pending replays under the original boss rules. To record a new run with pickups, start a climb from Sky Meadow.
 
-Local storage keeps progress, sound, the selected character, a random player identifier, a nickname and the best eligible replay. Older personal bests still unlock characters and stages. Posting requires a completed run recorded with this version. Only posting a score sends its replay for verification. Replays contain a route seed, the game field dimensions, steering changes, power presses and the run length. The server replays the climb and checks the height and star count. The private leaderboard stores a digest of the random ID, the nickname, character, height and stars. Replays are not saved on the server. Clearing local storage resets progress and loses the ability to remove an existing score from that profile.
+Local storage keeps progress, sound, the selected character, a random player identifier, a nickname and the best eligible replay. Older personal bests still unlock characters and stages. Only posting a score sends its replay for verification. Replays contain a route seed, the pickup rules, the game field dimensions, steering changes, power presses and the run length. The server replays the climb and checks the height and star count. The private leaderboard stores a digest of the random ID, the nickname, character, height and stars. Replays are not saved on the server. Clearing local storage resets progress and loses the ability to remove an existing score from that profile.
 
 Verification is bounded to one hour, 20,000 steering changes, 20,000 power presses and 1,000 viewport changes per run. Replay validation checks whether a run is physically possible. It cannot prove that a human played it.
 

@@ -18,7 +18,9 @@
   const controls=[$('post'),nickname,remove,$('refresh')];
   function begin(game,practice=false) {
     axis=0;
-    replay=game.startY || practice ? null : {seed:game.seed,width:game.width,height:game.height,ticks:0,moves:[],powers:[],sizes:[]};
+    replay=game.startY || practice ? null : {
+      seed:game.seed,heartPickups:true,width:game.width,height:game.height,ticks:0,moves:[],powers:[],sizes:[]
+    };
   }
   function resize(w,h) {
     if (!replay) return;

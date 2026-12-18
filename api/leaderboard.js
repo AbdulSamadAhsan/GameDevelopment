@@ -8,6 +8,7 @@ const capacity = 50;
 const inRange = (x,min,max) => Number.isInteger(x) && x >= min && x <= max;
 const dimensions = (w,h) => inRange(w,420,4096) && inRange(h,700,2048) && (w===420 || h===700);
 const heroes = new Set(['bunny','fox','penguin','dragon']);
+const replayFields = new Set(['seed','heartPickups','width','height','ticks','moves','powers','sizes','meters','stars']);
 
 // Replay the game from the meadow, using the same fixed-step engine as the client.
 // Never trust a height supplied by a browser or use the practice starting point.
@@ -16,6 +17,9 @@ function verify(run,hero) {
       || !inRange(run.ticks,1,432000) || !Array.isArray(run.moves) || run.moves.length > 20000
       || !Array.isArray(run.powers) || run.powers.length > 20000
       || !Array.isArray(run.sizes) || run.sizes.length > 1000) return false;
+  // Pending v3 replays predate pickups. Only the engine can award hearts.
+  if (Object.keys(run).some(key=>!replayFields.has(key)) ||
+      (Object.hasOwn(run,'heartPickups') && run.heartPickups!==true)) return false;
   const {moves,powers,sizes,ticks} = run;
   let lastPower = -1;
   for (const tick of powers) {
@@ -34,7 +38,7 @@ function verify(run,hero) {
   let ended = false, axis = 0, move = 0, size = 0, power = 0;
   const game = new Climb(run.width,run.height,event => {
     if (event==='fall') ended = true;
-  },run.seed,0,hero);
+  },run.seed,0,hero,run.heartPickups===true);
   for (let tick=0;tick<ticks;tick++) {
     if (ended) return false;
     if (sizes[size]?.[0]===tick) {

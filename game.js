@@ -7,6 +7,8 @@
   const sound = window.audioFX;
   const island = new Image();
   const star = new Image();
+  const heartArt=Array.from($('heart').querySelectorAll('path'),p=>new Path2D(p.getAttribute('d')));
+  const heartColors=['#29163e','#bd1647','#ff3556','#ffe7d9'];
   island.src = 'island.webp';
   star.src = 'star.svg';
 
@@ -271,6 +273,10 @@
     }
     if (run.boss) {
       const boss=run.boss;
+      if (boss.hp) {
+        const tip=boss.heart && run.hearts<3 ? 'Grab the red heart to heal!' : 'Bounce on the crown! Dodge the red lanes.';
+        if ($('battleTip').textContent!==tip) $('battleTip').textContent=tip;
+      }
       const label=boss.hp+' / '+Climb.levels[run.stage].hp;
       if ($('bossHp').textContent!==label) {
         $('bossHp').textContent=label;
@@ -382,6 +388,29 @@
     sparkle(x+size*.52,bottom-size*.42,size*.25,'#fffee1',t*3,false);
     sparkle(x-size*.57,bottom+size*.14,size*.25,'#fffee1',t*3+2,false);
     ctx.restore();
+  }
+
+  function drawHeart(x,y,t) {
+    if (reduced.matches) t=0;
+    const cy=y+Math.sin(t*3)*3;
+    const size=1.9+Math.sin(t*5)*.08;
+    ctx.save();
+    ctx.translate(Math.round(x),Math.round(cy));
+    ctx.scale(size,size);
+    ctx.translate(-9,-8);
+    ctx.strokeStyle='#fff9d7';
+    ctx.lineWidth=1.8;
+    ctx.stroke(heartArt[0]);
+    heartArt.forEach((path,i)=>{
+      ctx.fillStyle=heartColors[i];
+      ctx.fill(path);
+    });
+    ctx.fillStyle='#fff';
+    ctx.fillRect(8,5,2,6);
+    ctx.fillRect(6,7,6,2);
+    ctx.restore();
+    sparkle(x+15,cy-16,11,'#fff79c',t*4,true);
+    sparkle(x-16,cy+10,10,'#fff',t*4+2,false);
   }
 
   // Cache a smaller, high-contrast copy of the platform for the moving playfield.
@@ -582,7 +611,7 @@
     const sx = boss?vw/2:run.width/2-run.camera.x;
     ctx.scale(zoom,zoom);
     const t = run.time;
-    if (boss) drawArena(ctx,run,vw,vh,platform,drawWarning,reduced.matches);
+    if (boss) drawArena(ctx,run,vw,vh,platform,drawWarning,reduced.matches,drawHeart);
     for (const p of boss?[]:run.platforms) {
       const y=screenY(p.y), x=p.x+sx;
       if (p.broken || y < -55 || y>run.height+80 || x<-100 || x>run.width+100) continue;
@@ -590,6 +619,7 @@
       const dy=age<.18?Math.sin(age/.18*Math.PI)*5:0;
       platform(x,y+dy,p.width,p.type,age);
       if (p.star) drawStar(x,y-41,30,t+p.row);
+      if (p.heart) drawHeart(x+p.heartOffset,y-41,t+p.row);
     }
     const b = run.pos;
     const x = b.x+sx, y=screenY(b.y);

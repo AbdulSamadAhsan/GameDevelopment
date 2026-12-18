@@ -43,13 +43,13 @@ const bob = 'b2'.repeat(16);
 const cal = 'c3'.repeat(16);
 
 // Produce real runs against the game engine, including a screen rotation.
-function play(moves, sizes = [[57, 1180, 700]], seed = 2163, powers = [], hero = 'bunny', events = []) {
+function play(moves, sizes = [[57, 1180, 700]], seed = 2163, powers = [], hero = 'bunny', events = [], heartPickups = true) {
   const width = 420, height = 900;
   let ticks = 0, axis = 0, finished = false;
   const game = new Climb(width, height, e => {
     events.push(e);
     if (e === 'fall') finished = true;
-  }, seed, 0, hero);
+  }, seed, 0, hero, heartPickups);
   while (!finished && ticks < 2000) {
     const size = sizes.find(([t]) => t === ticks);
     if (size) game.resize(size[1], size[2]);
@@ -59,7 +59,8 @@ function play(moves, sizes = [[57, 1180, 700]], seed = 2163, powers = [], hero =
     ticks++;
   }
   assert.ok(finished, 'The fixture must end in a fall.');
-  return { seed, width, height, ticks, moves, powers, sizes, meters: game.meters, stars: game.count };
+  return { seed, ...(heartPickups ? { heartPickups:true } : {}), width, height, ticks,
+    moves, powers, sizes, meters: game.meters, stars: game.count };
 }
 const low = play([[0,-1]], []);
 const mid = play([[0,1],[40,0],[102,1]]);
@@ -136,6 +137,8 @@ test('reject invalid names, missing identity, inconsistent runs and unfinished r
     { powers: undefined }, { powers: [0,0] }, { powers: [5,3] },
     { powers: [-1] }, { powers: [high.ticks] }, { powers: [1.5] },
     { powers: [[1]] }, { powers: ['1'] },
+    { heartPickups: false }, { heartPickups: null }, { heartPickups: 1 },
+    { heartPickups: 'true' }, { heartPickups: [201] }, { hearts: 3 }, { heartCount: 1 },
     { sizes: [[0, 420, 0]] }, { seed: -1 }
   ]) {
     await request('POST', bob, score('Bob', { ...high, ...patch }), true);
@@ -143,9 +146,7 @@ test('reject invalid names, missing identity, inconsistent runs and unfinished r
   assert.equal(writes, prior);
 });
 
-test('the client keeps only current-version ranked replays and records each power press', async () => {
-  const old = JSON.stringify(score('Alice', high));
-  const stored = new Map([['skyhop.player', alice], ['skyhop.replay3', old]]);
+function recorderFor(stored) {
   const window = {};
   runInNewContext(readFileSync(app.resolve('./scores.js'), 'utf8'), {
     window,
@@ -155,7 +156,13 @@ test('the client keeps only current-version ranked replays and records each powe
       setItem: (key, value) => stored.set(key, value)
     }
   });
-  const recorder = window.scoreboard;
+  return window.scoreboard;
+}
+
+test('the client keeps only current-version ranked replays and records each power press', async () => {
+  const old = JSON.stringify(score('Alice', high));
+  const stored = new Map([['skyhop.player', alice], ['skyhop.replay3', old]]);
+  const recorder = recorderFor(stored);
   recorder.begin({ startY: 500 });
   recorder.tick(-1, true);
   recorder.finish({ meters: 90, count: 3 }, 'fox');
@@ -186,13 +193,37 @@ test('double hop must occur on the recorded tick, and a cooldown press is harmle
   assert.equal(writes, 1);
 });
 
+// Cross the meadow and launch into the first arena from the spring.
+const meadow = [[0,1],[41,0],[90,-1],[131,0],[180,-1],[221,0],
+  [270,1],[310,0],[361,-1],[408,0],[449,1]];
+
+test('pending replays use the original rules while a pickup lets the same climb last longer', async () => {
+  const past = [], now = [];
+  const legacy = play(meadow, [], 2163, [], 'bunny', past, false);
+  const current = play(meadow, [], 2163, [], 'bunny', now);
+  assert.ok(!past.includes('heal') && now.includes('heal'));
+  assert.ok(current.ticks > legacy.ticks);
+
+  const pending = JSON.stringify({ hero:'bunny', run:legacy });
+  const stored = new Map([['skyhop.player', alice], ['skyhop.replay4', pending]]);
+  const recorder = recorderFor(stored);
+  recorder.begin(low);
+  for (let i=0; i<low.ticks; i++) recorder.tick(-1);
+  recorder.finish({ meters:low.meters, count:low.stars }, 'bunny');
+  assert.equal(stored.get('skyhop.replay4'), pending);
+  await request('POST', alice, { name:'Alice', ...JSON.parse(pending) });
+  await post(bob, 'Bob', current);
+  await request('POST', cal, score('Cal', { ...legacy, heartPickups:true }), true);
+  const { heartPickups, ...withoutFlag } = current;
+  assert.equal(heartPickups, true);
+  await request('POST', cal, score('Cal', withoutFlag), true);
+  assert.equal(writes, 2);
+});
+
 test('ranked boss encounters replay the selected hero’s power and final loss', async () => {
-  // Cross the meadow and launch into the first arena from the spring.
-  const moves = [[0,1],[41,0],[90,-1],[131,0],[180,-1],[221,0],
-    [270,1],[310,0],[361,-1],[408,0],[449,1]];
   for (const [player,hero] of [[alice,'penguin'],[bob,'dragon']]) {
     const events = [];
-    const run = play(moves, [], 2163, [501,502], hero, events);
+    const run = play(meadow, [], 2163, [501,502], hero, events);
     assert.ok(events.includes('boss') && events.includes('bossHit'));
     assert.equal(events.filter(e => e==='power').length, 1);
     assert.equal(events.at(-1), 'fall');

@@ -81,8 +81,9 @@
       return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
     }
 
-    constructor(width, height, emit, seed = Math.random()*4294967296, startMeters = 0, hero = 'bunny') {
+    constructor(width, height, emit, seed = Math.random()*4294967296, startMeters = 0, hero = 'bunny', heartPickups = true) {
       this.hero = hero;
+      this.heartPickups = heartPickups;
       this.power = powers[hero];
       this.readyAt = this.dashUntil = this.freezeUntil = this.enemyTime = 0;
       this.stage = Climb.levelAt(startMeters);
@@ -156,6 +157,11 @@
         const star = row % 2 === 1 && type !== 'spring';
         this.top = {x, center: x, y, width, row, type, star, drift, level, index,
           phase: range(0,6.28), rate: fast ? range(2.4,3.1) : range(1.55,2.35), landed: -1};
+        // Keep the original route and stars intact, including on moving islands.
+        if (this.heartPickups && row%6===3 && y+41 < (levels[this.stage]?.end ?? Infinity)*10) {
+          this.top.heart=true;
+          this.top.heartOffset=star ? (x<0 ? 42 : -42) : 0;
+        }
         this.platforms.push(this.top);
 
         // Longer detours let players choose extra stars or a safer landing.
@@ -175,15 +181,25 @@
         }
       }
     }
+    heal() {
+      if (this.hearts>=3 || this.hearts===0) return false;
+      this.hearts++;
+      this.emit('heal');
+      return true;
+    }
+    takeHeart(x,y) {
+      if (Math.abs(this.pos.x-x)>28 || Math.abs(this.pos.y+23-y)>30) return false;
+      if (!this.heal()) return false;
+      // Protect the restored heart if a patrol crosses the pickup.
+      this.shieldUntil=Math.max(this.shieldUntil,this.time+.5);
+      return true;
+    }
     collect(source='star') {
       this.count++;
       this.stars++;
       this.emit(source);
       if (this.stars !== 5) return;
-      if (this.hearts<3) {
-        this.hearts++;
-        this.emit('heal');
-      }
+      this.heal();
       // Follow a smooth arc to a guaranteed landing, even over a wide gap.
       const to = this.platforms.find(p => !p.side && !p.broken && p.y >= this.pos.y + 240);
       this.gliding = false;
@@ -289,6 +305,9 @@
       if (!boss.hp || this.time<boss.hurtUntil) return;
       boss.hp--;
       boss.hurtUntil=this.time+.57;
+      if (this.heartPickups && boss.hp===Math.floor(levels[this.stage].hp/2)) {
+        boss.heart={x:boss.x>=0 ? -135 : 135,y:100};
+      }
       this.emit('bossHit');
       if (boss.hp) return;
       boss.attacks=[];
@@ -300,10 +319,7 @@
       this.floorY=this.boss.floor;
       this.boss=null;
       this.stage++;
-      if (this.hearts<3) {
-        this.hearts++;
-        this.emit('heal');
-      }
+      this.heal();
       this.gliding=false;
       this.dashUntil=this.freezeUntil=0;
       this.readyAt=this.time;
@@ -362,6 +378,7 @@
         if (this.time>=boss.clearAt) this.leaveBoss();
         return;
       }
+      if (boss.heart && this.takeHeart(boss.heart.x,boss.floor+boss.heart.y)) boss.heart=null;
       const dx=Math.abs(b.x-boss.x), feet=b.y-boss.floor, crown=boss.y+46;
       if (this.time>=boss.hurtUntil && dx<=43 && b.vy<0 && feet<=crown && lastY>=previousTop-1) {
         b.y=boss.floor+crown;
@@ -421,6 +438,7 @@
         for (const p of this.platforms) {
           if (p.broken) continue;
           const dx = Math.abs(p.x-b.x);
+          if (p.heart && this.takeHeart(p.x+p.heartOffset,p.y+41)) p.heart=false;
           if (p.star && dx < 28 && Math.abs(p.y+41-(b.y+23)) < 29) {
             p.star = false;
             this.collect();
