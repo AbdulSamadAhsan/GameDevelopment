@@ -94,6 +94,7 @@
 
     <section id="menu" aria-label="Main menu">
       <h1 aria-label="Skyhop"><canvas id="wordmark" width="236" height="52"></canvas></h1>
+      <p id="goal">Climb the islands. <strong>Beat 4 bosses!</strong></p>
       <div id="choices">
         <button class="button primary" id="start"><svg aria-hidden="true"><use href="#play"/></svg>Play</button>
         <nav id="arcade" aria-label="Explore Skyhop">
@@ -149,8 +150,8 @@
       </button>
     </div>
     <div id="hint" hidden>
-      <span class="keyboard"><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> to move</span>
-      <span class="finger" id="touchTip">Tap an island or drag to steer</span>
+      <span class="keyboard">Auto-jump · Steer with <kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd></span>
+      <span class="finger" id="touchTip">Auto-jump · Tap an island to steer</span>
     </div>
     <div id="message" role="status" aria-live="polite"></div>
 
@@ -246,6 +247,16 @@
       </div>
       <button class="button primary" id="resume"><svg aria-hidden="true"><use href="#play"/></svg>Resume</button>
       <button class="button secondary home">Main menu</button>
+    </dialog>
+
+    <dialog id="victoryPanel" aria-labelledby="victoryTitle">
+      <h2 id="victoryTitle">Sky champion!</h2>
+      <p>All 4 bosses beaten</p>
+      <div id="bossLineup" aria-hidden="true"></div>
+      <p class="summit"><svg aria-hidden="true"><use href="#flag"/></svg><span id="summitHeight"></span>
+        <img src="star.svg" alt="Stars"><span id="summitStars"></span></p>
+      <button class="button primary" id="finishRun"><svg aria-hidden="true"><use href="#trophy"/></svg>Finish run</button>
+      <button class="button secondary" id="continueClimb">Keep climbing</button>
     </dialog>
 
     <dialog id="endPanel" aria-labelledby="over">

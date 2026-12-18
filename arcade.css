@@ -20,6 +20,17 @@ main[data-view="menu"] #sky > div { transition:none }
 #progress { height:100%; background:#ffdf44; transition:width .2s }
 .statusLevel, .subtitle, .footnote, #boardNotice { color:#d3eaff; line-height:1.06; font-size:.92em }
 .statusLevel { margin-bottom:.4em }
+#victoryPanel h2 { margin:0 0 .2em }
+#bossLineup { display:flex; margin:.5em 0; padding:.3em 0; border-radius:.45em; background:#102a685c }
+#bossLineup canvas { width:25%; height:auto; image-rendering:pixelated }
+.summit { display:flex; align-items:center; justify-content:center; gap:.2em; font-size:1.27em }
+.summit img, .summit svg { width:.85em; height:.85em }
+.summit img { margin-left:.65em }
+@media (max-height:540px) and (orientation:landscape) {
+  #victoryPanel { width:min(94vw,470px); font-size:clamp(16px,5vh,21px) }
+  #bossLineup { width:min(100%,82vh); margin:.25em auto }
+  #victoryPanel .button { min-height:44px; margin-inline:0; font-size:clamp(17px,4.3vw,23px) }
+}
 :is(#endPanel,#pausePanel) h2 { margin-bottom:.25em }
 #earned { color:var(--ink); background:#ffdf4f; font-size:.92em; padding:.26em .5em; border-radius:.35em; margin-bottom:.4em }
 #viewBoard { font-size:min(1.12em,32px) }

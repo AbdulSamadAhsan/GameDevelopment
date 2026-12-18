@@ -49,7 +49,10 @@ function verify(run,hero) {
     // Reproduce each button press. The game enforces each hero's cooldown.
     const usePower = powers[power]===tick;
     if (usePower) power++;
+    const stage = game.stage;
     game.advance(1/120,axis,usePower);
+    // A victory can stop exactly at the final transition. Endless runs must still end in a fall.
+    if (tick===ticks-1 && stage===3 && game.stage===4 && game.clears===4) ended = true;
   }
   return ended && game.meters===run.meters && game.count===run.stars;
 }

@@ -6,7 +6,7 @@ Skyhop uses HTML, CSS, Canvas, plain JavaScript and Web Audio. The optional shar
 
 ## Play
 
-Jumping is automatic. Red springs launch you higher.
+Climb the islands and beat all four bosses. Jumping is automatic. Follow the gold arrows on the first few islands. Red springs launch you higher.
 
 - **On a phone**, tap the island you want to reach. Yellow brackets mark the target. Your character steers toward it and slows down near the center. Drag anywhere in the playfield to line up a jump or dodge. Tap an arrow for a short step or hold it to move continuously. You can use your power with a second finger.
 - **In Pause**, choose 60%, 75% or 100% speed. Phones start at 75% and desktops at 100%. The game saves your choice in this browser. On touchscreens, you can also select Hold sides for classic steering. Rotating a phone pauses the game while you reposition your hands.
@@ -20,7 +20,7 @@ Look for a red heart with a white plus on the third platform of each level and e
 
 ## Boss battles
 
-At the end of each level, steer above the boss and bounce on its crown. Avoid red lanes before the attack lands. Your score stays one meter short of the gate until you win. Each win restores one missing heart. A star boost cannot skip a boss. Beating Solaris opens an endless climb in Starfall.
+At the end of each level, steer above the boss and bounce on its crown. Avoid red lanes before the attack lands. Your score stays one meter short of the gate until you win. Each win restores one missing heart. A star boost cannot skip a boss. After beating Solaris on a full climb, choose Finish run to save the win at 320 m or Keep climbing to continue in endless mode.
 
 | Level | Boss | Gate | Crown hits | Attack |
 |---|---|---|---|---|
@@ -52,6 +52,14 @@ Local storage keeps progress, sound, the selected character, a random player ide
 
 Verification is bounded to one hour, 20,000 steering changes, 20,000 power presses and 1,000 viewport changes per run. Replay validation checks whether a run is physically possible. It cannot prove that a human played it.
 
+## Standalone HTML5 upload
+
+Run `python3 tools/build_portal.py` to create `../Skyhop-CrazyGames.zip`. Pass an optional output path to change the destination. The archive contains a root index.html, all game assets, the font license and local-scores.js. This edition saves the top ten runs in the browser. When storage is unavailable, scores last for the current page session. It uses no remote leaderboard, account, ads or platform SDK.
+
+To test the actual package, extract it into an empty folder and run `python3 -m http.server 8000 --bind 127.0.0.1` inside that folder. Open [the local game](http://127.0.0.1:8000/) in Chrome. The live site also serves the extracted index as [portal.html](https://skyhop-bunny.vercel.app/portal.html) with the same assets. To replicate that deployment, copy only the extracted index to portal.html beside the main index and include local-scores.js.
+
+Before submitting, ask someone else to play a full climb from the Play button through the victory screen, test on a physical phone, check the developer portal preview and review the asset rights. Automated tests cannot provide the human playtest or rights declarations.
+
 ## Development
 
 Use Node.js 22 or newer. From the unpacked directory run `npm ci`, then `node --test tests/*.cjs`. These local tests do not write live scores. The game can also be played without the leaderboard on a static HTTP server.
@@ -69,4 +77,4 @@ For a complete deployment, use Vercel's Other framework preset and connect a pri
 - bosses.js and arena.js render the bosses, warnings, attacks and power effects.
 - audio.js generates the chiptune music and sound effects.
 
-The bundled Jersey 10 font is distributed under the SIL Open Font License in OFL.txt.
+The scenery in valley.webp, valley-mobile.webp, ridge.webp, frost.webp and starfall.webp and the title island in island.webp were generated with OpenAI image generation for Skyhop. Character sprites, the game logo, obstacles and interface art use custom drawing code and SVG. The soundtrack and effects are synthesized in the browser. The bundled Jersey 10 font is distributed under the SIL Open Font License in OFL.txt.

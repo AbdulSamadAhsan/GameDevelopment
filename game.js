@@ -20,7 +20,7 @@
   const savedPace=Number(load('pace'));
   let pace=[60,75,100].includes(savedPace)?savedPace:null;
   let lastCharge;
-  const panels = { guide: $('guide'), paused:$('pausePanel'), over:$('endPanel'),
+  const panels = { guide: $('guide'), paused:$('pausePanel'), over:$('endPanel'), victory:$('victoryPanel'),
     levels:$('levelPanel'), characters:$('heroPanel'), board:$('boardPanel') };
   const heroes = [
     {name:'Clover',id:'bunny'}, {name:'Finn',id:'fox'},
@@ -33,7 +33,7 @@
   let best = Number(load('height')) || 0;
   let hero = heroes.findIndex((p,i)=>p.id===load('hero') && best>=Climb.levels[i].start);
   if (hero<0) hero=0;
-  let startZone=0, personalAtStart=0;
+  let startZone=0, personalAtStart=0, guideRow=0;
   let audioOn = load('sound') !== 'off';
   const step = 1/120;
 
@@ -133,6 +133,7 @@
   }
   function closePanel() {
     if (run && (view==='board' || view==='characters')) setView('over');
+    else if (view==='victory') finish(true);
     else if (view==='paused') resume();
     else home();
   }
@@ -152,7 +153,7 @@
     const current=pace??(mobileUI.matches?75:100);
     for(const button of $('pace').children) button.setAttribute('aria-pressed',Number(button.dataset.pace)===current);
     for(const button of $('steering').children) button.setAttribute('aria-pressed',button.dataset.steer===(assisted?'aim':'hold'));
-    $('touchTip').textContent=assisted?'Tap an island or drag to steer':'Hold either side to steer';
+    $('touchTip').textContent=assisted?'Auto-jump · Tap an island to steer':'Auto-jump · Hold either side to steer';
     $('touchGuide').textContent=assisted?'Jump automatically. Tap an island or drag to steer. Change speed in Pause.':'Jump automatically. Hold either side to steer. Change speed in Pause.';
   }
   for (const button of $('pace').children) button.onclick=()=>{
@@ -231,6 +232,7 @@
     lastPower=-10;
     startZone=zone;
     personalAtStart=best;
+    guideRow=!zone && !duel && best<Climb.levels[0].end ? 1 : 0;
     run = new Climb(...dimensions(),event,undefined,Climb.levels[zone].start,heroes[hero].id);
     scoreboard.begin(run,duel);
     $('powerName').textContent=run.power.name;
@@ -268,7 +270,23 @@
     setView('play');
     sound.play('click');
   }
-  function finish() {
+  function victory() {
+    $('summitHeight').textContent=run.meters+'m';
+    $('summitStars').textContent=run.count;
+    const lineup=$('bossLineup');
+    if (!lineup.childElementCount) {
+      for (let i=0;i<4;i++) {
+        const sprite=document.createElement('canvas');
+        sprite.width=112;
+        sprite.height=70;
+        drawBoss(sprite.getContext('2d'),i,56,35,63,.2,i<2?1:-1);
+        lineup.append(sprite);
+      }
+    }
+    setView('victory');
+    sound.play('record');
+  }
+  function finish(won=false) {
     scoreboard.finish(run,heroes[hero].id);
     const record = !startZone && !bossOnly && run.meters>best;
     if (record) {
@@ -285,9 +303,9 @@
     $('collected').textContent = run.count;
     $('stomps').textContent = run.stomps;
     $('clears').textContent=run.clears;
-    $('over').textContent = bossOnly && run.clears ? 'Boss cleared!' : run.hearts ? 'Game over' : 'Out of hearts!';
+    $('over').textContent = won ? 'Summit cleared!' : bossOnly && run.clears ? 'Boss cleared!' : run.hearts ? 'Game over' : 'Out of hearts!';
     setView('over');
-    sound.play(record || (bossOnly && run.clears)?'record':'fall');
+    sound.play(won?'click':record || (bossOnly && run.clears)?'record':'fall');
   }
   function toast(text,sec) {
     toastTime = run.time+sec;
@@ -362,7 +380,7 @@
         lastZone = zone;
       }
     }
-    if (!bossOnly && run.stage===4 && $('levelName').textContent!=='Endless · Starfall') {
+    if (view==='play' && !bossOnly && run.stage===4 && $('levelName').textContent!=='Endless · Starfall') {
       $('levelName').textContent='Endless · Starfall';
       document.querySelectorAll('.statusLevel').forEach(el=>el.textContent='Endless · Starfall');
     }
@@ -530,7 +548,7 @@
     const small = mobile ? Math.min(w*.20,h*.105) : Math.min(w*.155,136*unit);
     const outer = [
       [pos*w, h*(mobile ? .585 : .475), 1.02],
-      [w*(1-pos), h*(mobile ? .401 : .418), .85]
+      [w*(1-pos), h*(mobile ? .422 : .418), .85]
     ];
     for (let i=0;i<2;i++) {
       const [x,y,k] = outer[i];
@@ -570,8 +588,16 @@
   }
   function event(name,p) {
     if (name==='fall') return finish();
+    if (guideRow && p?.row>=guideRow) {
+      if (guideRow===1 && p.row===1) {
+        $('hint').hidden=true;
+        toast('Bounce on critters for stars!',1.8);
+      }
+      guideRow=p.row>=3 ? 0 : p.row+1;
+    }
     const b = run.pos;
     if (name==='boss') {
+      guideRow=0;
       effects=[];
       feedback=null;
       lastPower=-10;
@@ -670,6 +696,17 @@
       platform(x,y+dy,p.width,p.type,age);
       if (p.star) drawStar(x,y-41,30,t+p.row);
       if (p.heart) drawHeart(x+p.heartOffset,y-41,t+p.row);
+      if (guideRow && p.row===guideRow && !p.side && view==='play' && !touch.aim) {
+        const tip=x+(p.x<0?-36:36);
+        const bottom=y-10-(reduced.matches?0:4+4*Math.sin(t*7));
+        // Keep the marker to one side of the collectible.
+        ctx.fillStyle='#18204b';
+        ctx.fillRect(tip-8,bottom-33,16,13);
+        for (let i=0;i<5;i++) ctx.fillRect(tip-18+i*4,bottom-23+i*4,36-i*8,7);
+        ctx.fillStyle='#ffdf33';
+        ctx.fillRect(tip-4,bottom-29,8,12);
+        for (let i=0;i<3;i++) ctx.fillRect(tip-12+i*4,bottom-19+i*4,24-i*8,4);
+      }
       if (touch.aim?.platform===p && view==='play') {
         // Pixel brackets keep the selected landing visible around a fingertip.
         for (const side of [-1,1]) {
@@ -769,9 +806,12 @@
         const input=axis();
         touch.paint(input);
         scoreboard.tick(input,wantPower);
+        const stage=run.stage;
         run.advance(step,input,wantPower);
         wantPower=false;
         if (bossOnly && run.clears && !run.boss) finish();
+        // Stop on the exact final clear so the leaderboard can verify the replay.
+        else if (!startZone && stage===3 && run.stage===4) victory();
       }
       effects=effects.filter(e => run.time-e.start<e.life);
       syncScore();
@@ -880,6 +920,14 @@
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); });
   $('start').onclick = $('go').onclick = ()=>start();
   $('retry').onclick = ()=>start(startZone,bossOnly);
+  $('finishRun').onclick = ()=>finish(true);
+  $('continueClimb').onclick = ()=>{
+    // Apply rotation during the result dialog only if the climb continues.
+    const dims=dimensions();
+    run.resize(...dims);
+    scoreboard.resize(...dims);
+    setView('play');
+  };
   $('climbs').onclick = ()=>picker('levels');
   $('duels').onclick = ()=>picker('levels',true);
   $('characters').onclick = $('earned').onclick = ()=>picker('characters');

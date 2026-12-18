@@ -235,6 +235,38 @@ test('ranked boss encounters replay the selected hero’s power and final loss',
   }
 });
 
+test('a four-boss climb can finish on the victory tick or a later fall', async () => {
+  const run = {seed:0, width:420, height:900, heartPickups:true, ticks:0, moves:[], powers:[], sizes:[]};
+  const game = new Climb(run.width,run.height,()=>{},run.seed);
+  let aim, axis = 0;
+  function step(input) {
+    if (input!==axis) run.moves.push([run.ticks,input]);
+    axis = input;
+    game.advance(1/120,axis);
+    run.ticks++;
+  }
+  // Aim for the highest reachable main island after each bounce or follow the boss.
+  while (game.stage<4 && !game.ended && run.ticks<6000) {
+    if (!aim || game.sinceJump===0) {
+      const peak = game.pos.y + game.pos.vy**2/2600;
+      aim = game.platforms.findLast(p=>!p.side && !p.broken && p.y<=peak);
+    }
+    step(game.steerTo(game.boss?.x ?? aim?.x,axis));
+  }
+  assert.equal(game.stage,4);
+  assert.equal(game.clears,4);
+  run.meters = game.meters;
+  run.stars = game.count;
+  await request('POST', alice, score('Alice', {...run,ticks:run.ticks-1,meters:319}), true);
+  await request('POST', alice, score('Alice', {...run,ticks:run.ticks+1}), true);
+  assert.equal(writes,0);
+  assert.equal((await post(alice,'Alice',run))[0].meters,320);
+  while (!game.ended && run.ticks<6500) step(-1);
+  assert.ok(game.ended);
+  const rows = await post(alice,'Alice',{...run,meters:game.meters,stars:game.count});
+  assert.ok(rows[0].meters>320);
+});
+
 test('overlapping writes retry with the newest version and preserve other players', async () => {
   await post(alice, 'Alice', low);
   await Promise.all([post(bob, 'Bob', high), post(cal, 'Cal', mid)]);
