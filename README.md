@@ -1,0 +1,63 @@
+# Skyhop
+
+[Play on Vercel](https://skyhop-bunny.vercel.app/)
+
+Skyhop uses HTML, CSS, Canvas, plain JavaScript and Web Audio. The optional shared leaderboard uses a Node.js Vercel Function and a private Vercel Blob store.
+
+## Play
+
+Use the arrow keys, A and D, or hold either side of the screen. Jumping is automatic. Red springs launch you higher. P pauses the game, M toggles sound and F toggles full screen on supported browsers.
+
+Critters now sweep across the jumping route. Watch for yellow warning marks. Dodge or land on a critter for a bonus jump and a star. Each collision costs one of your three hearts and activates a short shield. Collect five stars for a protected boost and one missing heart. Falling off the screen or losing all three hearts ends the climb.
+
+## Boss battles
+
+At the end of each level, steer above the boss and bounce on its crown. Avoid red lanes before the attack lands. Your score stays one meter short of the gate until you win. Each win restores one missing heart. A star boost cannot skip a boss. Beating Solaris opens an endless climb in Starfall.
+
+| Level | Boss | Gate | Crown hits | Attack |
+|---|---|---|---|---|
+| Sky Meadow | Briar King | 50 m | 3 | Rising thorns |
+| Sunset Ridge | Duskwing | 120 m | 4 | Lightning |
+| Frost Peaks | Glacier Fang | 210 m | 5 | Falling ice |
+| Starfall | Solaris | 320 m | 6 | Twin flares |
+
+Select Play for a ranked climb. Open Levels to practice unlocked stages or choose Boss practice for a single battle. Practice leaves records, unlocks and rankings unchanged.
+
+## Character powers
+
+Pick a character under Characters. Press Space or tap the lightning button during play. A countdown shows when the power is ready again. Each encounter starts with a full charge.
+
+| Character | Unlock | Power | Recharge |
+|---|---|---|---|
+| Clover the rabbit | Starter | Double hop gives you another jump in midair | 4 s |
+| Finn the fox | 50 m | Flash dash carries you through critters and can damage a boss | 5 s |
+| Pip the penguin | 120 m | Time freeze stops enemies and their attacks for three seconds | 8 s |
+| Nova the dragon | 210 m | Starburst clears nearby critters or interrupts attacks and hits the boss | 7 s |
+
+## Shared scores
+
+After a climb ends, open Leaderboard and choose a public nickname to post your best eligible run. Height determines rank and stars break ties. The board keeps up to 50 scores, with one per browser profile. Select Remove my score and confirm in the same browser to remove it.
+
+The boss update keeps published scores, personal bests and unlocks. A climb that was saved locally under the earlier rules can no longer be submitted. Finish a new climb from Sky Meadow to record a replay with powers and boss battles.
+
+Local storage keeps progress, sound, the selected character, a random player identifier, a nickname and the best eligible replay. Older personal bests still unlock characters and stages. Posting requires a completed run recorded with this version. Only posting a score sends its replay for verification. Replays contain a route seed, the game field dimensions, steering changes, power presses and the run length. The server replays the climb and checks the height and star count. The private leaderboard stores a digest of the random ID, the nickname, character, height and stars. Replays are not saved on the server. Clearing local storage resets progress and loses the ability to remove an existing score from that profile.
+
+Verification is bounded to one hour, 20,000 steering changes, 20,000 power presses and 1,000 viewport changes per run. Replay validation checks whether a run is physically possible. It cannot prove that a human played it.
+
+## Development
+
+Use Node.js 22 or newer. From the unpacked directory run `npm ci`, then `node --test tests/*.cjs`. These local tests do not write live scores. The game can also be played without the leaderboard on a static HTTP server.
+
+For a complete deployment, use Vercel's Other framework preset and connect a private Blob store to the project. Vercel provides BLOB_READ_WRITE_TOKEN to the function. Keep the token server-side. Production and preview environments use separate leaderboard files. Use Vercel CLI's `vercel dev` with a linked project for local function development.
+
+- index.html, game.css, arcade.css and battle.css define the game, menus and touch controls.
+- engine.js contains the shared fixed-step simulation for climbs, character abilities and boss fights.
+- game.js handles gameplay, unlocks, rendering and controls.
+- scores.js records completed runs and provides the leaderboard interface.
+- api/leaderboard.js validates replays and saves rankings with conditional writes.
+- bunny.js, friends.js and logo.js draw the animated characters and pixel art.
+- hurdles.js draws the four animated flying critters. Their paths and collisions run in engine.js so the leaderboard can replay them.
+- bosses.js and arena.js render the bosses, warnings, attacks and power effects.
+- audio.js generates the chiptune music and sound effects.
+
+The bundled Jersey 10 font is distributed under the SIL Open Font License in OFL.txt.

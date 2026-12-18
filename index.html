@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#267afa">
+  <meta name="description" content="Master four special powers, bounce on boss crowns and climb the global leaderboard in Skyhop.">
+  <title>Skyhop • A sky-high pixel adventure</title>
+  <link rel="icon" href="star.svg" type="image/svg+xml">
+  <link rel="preload" href="jersey.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="island.webp" as="image">
+  <link rel="stylesheet" href="game.css">
+  <link rel="stylesheet" href="arcade.css">
+  <link rel="stylesheet" href="battle.css">
+  <script src="audio.js" defer></script>
+  <script src="bunny.js" defer></script>
+  <script src="friends.js" defer></script>
+  <script src="hurdles.js" defer></script>
+  <script src="bosses.js" defer></script>
+  <script src="arena.js" defer></script>
+  <script src="logo.js" defer></script>
+  <script src="engine.js" defer></script>
+  <script src="scores.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="heart" viewBox="0 0 18 16">
+      <path fill="#162147" d="M2 1h6v2h2V1h6v2h2v6h-2v2h-2v2h-2v2h-2v1H8v-1H6v-2H4v-2H2V9H0V3h2z"/>
+      <path fill="var(--shadow,#c52858)" d="M2 3h5v1h1v1h2V4h1V3h5v5h-2v2h-2v2h-2v2H8v-2H6v-2H4V8H2z"/>
+      <path fill="var(--red,#ff4257)" d="M2 3h5v1h1v1h2V4h1V3h4v4h-2v2h-2v2H8v-1H6V9H4V7H2z"/>
+      <path fill="var(--shine,#fff2de)" d="M3 4h3v1H4v2H3z"/>
+    </symbol>
+    <symbol id="flag" viewBox="0 0 24 24">
+      <path fill="#171f4a" d="M3 1h5v1h6v1h7V2h2v12h-2v1h-8v-1H8v5h3v2h2v2H0v-2h2v-2h1z"/>
+      <path fill="#fdf4be" d="M4 3h2v17H4zM3 20h6v1H3z"/>
+      <path fill="#ff5963" d="M7 4h6v1h8v7h-7v-1H7z"/>
+      <path fill="#d52053" d="M7 10h6V6h2v4h6v3h-7v-1H7z"/>
+      <path fill="#ffada0" d="M7 4h5v2H7zM15 6h5v1h-5z"/>
+    </symbol>
+    <symbol id="padlock" viewBox="0 0 16 16">
+      <path fill="#111b48" d="M4 0h8v2h2v5h2v9H0V7h2V2h2z"/>
+      <path fill="#dcf8ff" d="M5 1h6v2h2v5h-2V4H5v4H3V3h2z"/>
+      <path fill="#ffd337" d="M1 8h14v7H1z"/>
+      <path fill="#ff9d24" d="M1 13h14v2H1z"/>
+      <path fill="#42294d" d="M7 9h2v4H7z"/>
+    </symbol>
+    <symbol id="trophy" viewBox="0 0 24 24">
+      <path fill="#472856" d="M5 1h14v2h4v7h-2v2h-4v2h-2v2h-1v2h4v2h2v3H4v-3h2v-2h4v-2H9v-2H7v-2H3v-2H1V3h4z"/>
+      <path fill="#ffb21a" fill-rule="evenodd" d="M2 4h20v5h-2v2H4V9H2zm2 2v2h2v1h12V8h2V6z"/>
+      <path fill="#ff9622" d="M6 2h12v8h-2v3h-2v2h-1v4h4v1H7v-1h4v-4h-1v-2H8v-3H6z"/>
+      <path fill="#ffdb37" d="M6 2h10v9h-2v2h-4v-1H8V9H6zm5 12h1v5h-1zm-6 6h14v2H5z"/>
+      <path fill="#fff595" d="M6 2h12v2H6zM8 5h2v4H8zm-2 15h9v1H6z"/>
+    </symbol>
+    <symbol id="speaker" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M1 8h5V6h2V4h2V2h3v20h-3v-2H8v-2H6v-2H1z"/>
+      <path style="display:var(--loud,initial)" fill="currentColor" d="M15 8h2v2h1v4h-1v2h-2zm3-5h2v2h2v3h1v8h-1v3h-2v2h-2v-3h2V6h-2z"/>
+      <path style="display:var(--quiet,none)" fill="#ffae7b" d="M15 8h2v2h1v1h2v-1h1V8h2v3h-2v2h2v3h-2v-2h-1v-1h-2v1h-1v2h-2v-3h2v-2h-2z"/>
+    </symbol>
+    <symbol id="expand" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M2 2h8v3H5v5H2zm12 0h8v8h-3V5h-5zM2 14h3v5h5v3H2zm17 0h3v8h-8v-3h5z"/>
+    </symbol>
+    <symbol id="shrink" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M7 2h3v8H2V7h5zm7 0h3v5h5v3h-8zM2 14h8v8H7v-5H2zm12 0h8v3h-5v5h-3z"/>
+    </symbol>
+    <symbol id="play" viewBox="0 0 18 18">
+      <path fill="currentColor" d="M2 1h3v1h2v2h3v2h3v2h3v2h-3v2h-3v2H7v2H5v1H2z"/>
+    </symbol>
+    <symbol id="help" viewBox="0 0 20 20">
+      <path stroke="currentColor" stroke-width="2" fill="none" d="M5 2h10v2h2v2h1v8h-1v2h-2v2H5v-2H3v-2H2V6h1V4h2z"/>
+      <path fill="currentColor" d="M7 5h6v1h1v4h-2v1h-1v1H9V9h2V7H9v1H6V6h1zm2 8h2v2H9z"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 18 18">
+      <path fill="currentColor" d="M8 1h2v2h2v2h2v2h2v4h-2v2h-2v2h-2v2H8v-2H6v-1h1v-1h1v-2H1V7h7V5H7V4H6V3h2z"/>
+    </symbol>
+    <symbol id="crown" viewBox="0 0 22 18">
+      <path fill="#20183e" d="M0 3h4v2h3V3h2V0h4v3h2v2h3V3h4v6h-2v8H2V9H0z"/>
+      <path fill="#ed8524" d="M2 5h1v2h5V5h2V2h2v3h2v2h5V5h1v3h-2v7H4V8H2z"/>
+      <path fill="#ffde36" d="M2 5h1v2h5V5h2V2h2v3h2v2h5V5h1v3h-2v3H4V8H2zM4 13h14v1H4z"/>
+      <path fill="#fffac4" d="M10 2h2v3h-2zM4 7h3v2H4zM4 13h6v1H4z"/>
+      <path fill="#ee3760" d="M9 7h4v4H9z"/>
+    </symbol>
+    <symbol id="bolt" viewBox="0 0 20 22">
+      <path fill="#121942" d="M8 0h11v4h-2v3h-2v1h4v4h-3v3h-3v3h-3v2H7v2H3v-5h2v-3H1v-4h2V7h2V4h2V1h1z"/>
+      <path fill="#ffdb34" d="M9 2h7v1h-2v3h-2v3h-1v1h5v1h-2v3h-3v2H9v2H7v1H6v-2h1v-3h1v-2H3v-1h2V8h2V5h2z"/>
+      <path fill="#fffbc7" d="M9 2h4v2H9zM7 5h2v3H7zM5 8h2v3H5z"/>
+    </symbol>
+  </svg>
+  <main id="game" data-view="menu">
+    <div id="sky"><div id="ridge"></div><div id="frost"></div><div id="starfall"></div></div>
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <section id="menu" aria-label="Main menu">
+      <h1 aria-label="Skyhop"><canvas id="wordmark" width="236" height="52"></canvas></h1>
+      <div id="choices">
+        <button class="button primary" id="start"><svg aria-hidden="true"><use href="#play"/></svg>Play</button>
+        <nav id="arcade" aria-label="Explore Skyhop">
+          <button class="box" id="levels"><svg aria-hidden="true"><use href="#flag"/></svg>Levels</button>
+          <button class="box" id="characters"><canvas id="menuHero" width="84" height="64" aria-hidden="true"></canvas>Characters</button>
+          <button class="box" id="leaderboard"><svg aria-hidden="true"><use href="#trophy"/></svg>Leaderboard</button>
+        </nav>
+      </div>
+    </section>
+
+    <header>
+      <div class="box best"><svg aria-hidden="true"><use href="#trophy"/></svg>Best <span class="record">0m</span></div>
+      <div id="levelHud" class="box" hidden>
+        <span id="levelName"></span>
+        <div id="track"><div id="progress"></div></div>
+        <div id="hearts" role="img" aria-label="3 of 3 hearts">
+          <svg aria-hidden="true"><use href="#heart"/></svg>
+          <svg aria-hidden="true"><use href="#heart"/></svg>
+          <svg aria-hidden="true"><use href="#heart"/></svg>
+        </div>
+      </div>
+      <div id="score" hidden>
+        <span id="height">0m</span>
+        <div id="stars" aria-label="0 of 5 stars">
+          <img src="star.svg" alt=""><img src="star.svg" alt=""><img src="star.svg" alt=""><img src="star.svg" alt=""><img src="star.svg" alt="">
+        </div>
+      </div>
+      <div class="tools">
+        <button class="box icon" id="instructions" aria-label="How to play" title="How to play"><svg aria-hidden="true"><use href="#help"/></svg></button>
+        <button class="box icon" id="sound" aria-label="Sound" title="Sound (M)" aria-pressed="true"><svg aria-hidden="true"><use href="#speaker"/></svg></button>
+        <button class="box icon" id="fullscreen" aria-label="Full screen" title="Full screen (F)"><svg aria-hidden="true"><use href="#expand"/></svg></button>
+        <button class="box icon" id="pause" aria-label="Pause" title="Pause (P)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h6v18H4zm10 0h6v18h-6z"/></svg></button>
+      </div>
+    </header>
+    <div id="bossHud" hidden>
+      <div class="bossPlate">
+        <svg aria-hidden="true"><use href="#crown"/></svg>
+        <span id="bossName"></span>
+        <span id="bossHp"></span>
+        <div id="bossTrack"></div>
+      </div>
+      <p id="battleTip">Bounce on the crown! Dodge the red lanes.</p>
+    </div>
+    <div class="touch" hidden>
+      <button id="left" aria-label="Move left" class="box"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <button id="right" aria-label="Move right" class="box"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    </div>
+    <div id="ability" hidden>
+      <button id="power" class="box" aria-keyshortcuts="Space">
+        <svg aria-hidden="true"><use href="#bolt"/></svg>
+        <span id="powerName"></span><kbd class="keyboard">Space</kbd>
+        <span id="cooldown"></span>
+      </button>
+    </div>
+    <div id="hint" hidden>
+      <span class="keyboard"><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> to move</span>
+      <span class="finger">Hold either side to move</span>
+    </div>
+    <div id="message" role="status" aria-live="polite"></div>
+
+    <dialog id="guide" aria-labelledby="how">
+      <button class="close" aria-label="Close">×</button>
+      <h2 id="how">How to play</h2>
+      <div class="guide-row">
+        <canvas id="sample" width="70" height="70" aria-hidden="true"></canvas>
+        <p class="keyboard">Jump automatically. Use arrow keys or A and D to steer.</p>
+        <p class="finger">Jump automatically. Hold either side to steer.</p>
+      </div>
+      <div class="guide-row">
+        <canvas id="foeSample" width="96" height="70" aria-hidden="true"></canvas>
+        <p>Bounce on critters for stars. A side hit costs a heart.</p>
+      </div>
+      <div class="guide-row">
+        <img src="star.svg" alt="">
+        <p>Collect 5 stars for a boost and a heart.</p>
+      </div>
+      <div class="guide-row">
+        <img src="island.webp" alt="">
+        <p>Falling or losing all 3 hearts ends the climb.</p>
+      </div>
+      <div class="guide-row">
+        <svg aria-hidden="true"><use href="#bolt"/></svg>
+        <p><span class="keyboard">Press Space</span><span class="finger">Tap the bolt</span> for <strong id="powerGuide"></strong>. Wait for it to recharge.</p>
+      </div>
+      <div class="guide-row">
+        <svg aria-hidden="true"><use href="#crown"/></svg>
+        <p>Bounce on each boss’s crown. Move out of the red lanes.</p>
+      </div>
+      <button id="go" class="button primary"><svg aria-hidden="true"><use href="#play"/></svg>Play</button>
+    </dialog>
+
+    <dialog id="levelPanel" class="picker" aria-labelledby="levelTitle">
+      <button class="close" aria-label="Close">×</button>
+      <h2 id="levelTitle">Levels</h2>
+      <div class="modes">
+        <button id="climbs" aria-pressed="true"><svg aria-hidden="true"><use href="#flag"/></svg>Climb</button>
+        <button id="duels" aria-pressed="false"><svg aria-hidden="true"><use href="#crown"/></svg>Boss practice</button>
+      </div>
+      <div id="maps" class="pick-grid"></div>
+      <p class="footnote" id="mapHint">Beat each boss to unlock the next level. Only climbs from Sky Meadow count toward records.</p>
+    </dialog>
+
+    <dialog id="heroPanel" class="picker" aria-labelledby="heroTitle">
+      <button class="close" aria-label="Close">×</button>
+      <h2 id="heroTitle">Characters</h2>
+      <p class="subtitle" id="unlocked"></p>
+      <div id="crew" class="pick-grid"></div>
+      <p class="footnote" id="heroHint"></p>
+    </dialog>
+
+    <dialog id="boardPanel" aria-labelledby="boardTitle">
+      <button class="close" aria-label="Close">×</button>
+      <h2 id="boardTitle">Leaderboard</h2>
+      <div class="subtitle">Global top 50 <span>•</span> <button id="refresh">Refresh</button></div>
+      <div id="table" tabindex="0">
+        <div class="row captions"><span>#</span><span>Player</span><span>Stars</span><span>Height</span></div>
+        <div id="scores"></div>
+      </div>
+      <p id="boardNotice" role="status" aria-live="polite"></p>
+      <form id="postScore" hidden>
+        <label for="nickname">Public nickname</label>
+        <div id="submitRow">
+          <input id="nickname" type="text" maxlength="12" placeholder="Nickname" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+          <button id="post" class="button primary" type="submit">Post</button>
+        </div>
+      </form>
+      <button id="remove" hidden>Remove my score</button>
+    </dialog>
+
+    <dialog id="pausePanel" aria-labelledby="paused">
+      <h2 id="paused">Paused</h2>
+      <p class="statusLevel"></p>
+      <p class="stat">Height <strong id="current"></strong></p>
+      <button class="button primary" id="resume"><svg aria-hidden="true"><use href="#play"/></svg>Resume</button>
+      <button class="button secondary home">Main menu</button>
+    </dialog>
+
+    <dialog id="endPanel" aria-labelledby="over">
+      <h2 id="over">Game over</h2>
+      <p class="statusLevel"></p>
+      <button id="earned" hidden></button>
+      <p id="newBest">New best!</p>
+      <p class="stat">Height <strong id="final"></strong></p>
+      <p class="stat">Best <strong class="record">0m</strong></p>
+      <p class="stat">Stars <strong id="collected"></strong></p>
+      <p class="stat">Critter bounces <strong id="stomps"></strong></p>
+      <p class="stat">Bosses beaten <strong id="clears"></strong></p>
+      <button class="button primary" id="retry"><svg aria-hidden="true"><use href="#play"/></svg>Try again</button>
+      <button class="button secondary" id="viewBoard"><svg aria-hidden="true"><use href="#trophy"/></svg>Leaderboard</button>
+      <button class="button secondary home">Main menu</button>
+    </dialog>
+  </main>
+</body>
+</html>

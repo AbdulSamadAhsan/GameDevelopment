@@ -1,0 +1,97 @@
+/* Character ability and recharge indicator */
+#ability { position:absolute; bottom:max(4vh,env(safe-area-inset-bottom)); width:100%; display:flex; justify-content:center; pointer-events:none }
+#power {
+  --charge:100%; --base:#125d82; --high:#2e9dc2; --bar:#91fff2;
+  pointer-events:auto; overflow:hidden; gap:.3em; font-size:clamp(20px,3.2vh,34px); padding:0 .58em .22em .42em;
+  height:2.25em; text-shadow:0 2px var(--ink); line-height:1;
+  background:linear-gradient(var(--high),var(--base));
+  box-shadow:inset 0 3px #ffffff58,0 3px #132554,0 6px #1845844a;
+}
+#power[data-hero=fox] { --base:#ae3026; --high:#f8852a; --bar:#ffdc6c }
+#power[data-hero=penguin] { --base:#1e49af; --high:#298be4; --bar:#9ef1ff }
+#power[data-hero=dragon] { --base:#62249c; --high:#b968e9; --bar:#ffb6f8 }
+#power::after { content:''; position:absolute; inset:auto 0 0; height:.2em; background:linear-gradient(to right,var(--bar) var(--charge),#122454 var(--charge)) }
+#power svg { width:1.14em;height:1.2em }
+#power kbd { font-size:.78em; margin-left:.12em; text-shadow:none }
+#power.recharging { cursor:default; background:linear-gradient(#3f5888,#243967) }
+#power.recharging svg { filter:grayscale(1); opacity:.8 }
+#power.recharging kbd, #cooldown:empty { display:none }
+#cooldown { color:#ffec82 }
+#hint { bottom:calc(6vh + clamp(50px,7.2vh,80px)); font-size:clamp(18px,2.8vh,30px); padding:.26em .54em }
+@media (pointer:coarse),(max-width:600px) {
+  #power { font-size:clamp(18px,5.2vw,24px); min-height:48px; height:min(60px,13vw); gap:.18em; padding-inline:.36em }
+  #hint { bottom:calc(6vh + 64px) }
+}
+@media(max-width:360px) {
+  .touch button { width:58px; height:51px }
+  #power { font-size:17px }
+}
+
+/* Keep both the boss and the hero visible in short landscape windows. */
+#bossHud { position:absolute; pointer-events:none; top:17%; width:100%; text-align:center; font-size:clamp(24px,4.15vh,48px) }
+.bossPlate {
+  width:min(76vw,11.8em); margin:0 auto; display:grid; grid-template-columns:1.1em 1fr auto; gap:.14em .26em; align-items:center;
+  line-height:1; text-align:left; padding:.18em .42em .28em; color:#ffed7b;
+  border:.11em solid #151333; border-radius:.4em; background:linear-gradient(#563375,#382158);
+  box-shadow:0 3px #151333,inset 0 3px #a171b5; text-shadow:0 .08em #191034;
+}
+.bossPlate svg { width:100%; height:.92em; shape-rendering:crispEdges }
+#bossHp { font-size:.79em; color:white }
+#bossTrack { display:flex; gap:3px; background:#180e3b; grid-column:1/-1; padding:3px; border-radius:.15em }
+#bossTrack i { flex:1; height:.32em; border-radius:2px; background:linear-gradient(#ffa195 0 25%,#ff4b62 25% 70%,#c22155 70%) }
+#bossTrack i.empty { background:#462957 }
+#battleTip { font-size:.74em; margin:.46em auto 0; color:white; text-shadow:0 .08em #14214b; -webkit-text-stroke:.17em var(--ink); paint-order:stroke fill }
+.fighting #scene { mask-image:none !important }
+.fighting #message { visibility:hidden }
+@media(min-width:601px) and (min-height:541px) {
+  .fighting #score { display:none }
+  #bossHud { top:var(--top); font-size:clamp(22px,min(3.5vw,4.2vh),46px) }
+  .bossPlate { width:min(37vw,11.8em) }
+}
+@media(max-width:600px) and (min-height:541px) {
+  #bossHud { top:max(19%,128px); font-size:clamp(24px,7.4vw,36px) }
+  #battleTip { font-size:.73em }
+}
+@media(max-height:540px) and (min-width:501px) {
+  .fighting #score { display:none }
+  #bossHud { top:var(--top); font-size:clamp(16px,4.9vh,23px) }
+  #battleTip { font-size:.88em }
+  .bossPlate { width:min(37vw,11.8em) }
+  #power { height:44px; min-height:44px; font-size:19px }
+  #hint { bottom:calc(5vh + 52px); font-size:16px }
+}
+
+/* Level and power selection */
+.modes { display:flex; padding:.16em; border-radius:.56em; background:#132d67; gap:.14em; max-width:16em; margin:.45em auto 0 }
+.modes button { display:flex; flex:1; align-items:center; justify-content:center; font-size:.93em; border-radius:.42em; gap:.2em; height:1.75em; color:#d6eaff; white-space:nowrap }
+.modes button[aria-pressed=true] { color:#192047; background:linear-gradient(#ffeb69,#ffc431); box-shadow:inset 0 .09em #fff9b6,inset 0 -.1em #e28621 }
+.modes svg { width:1.12em; height:1.12em }
+#maps canvas.foe { width:auto; height:clamp(34px,7.2vh,84px); max-width:90%; object-fit:contain }
+#maps .pick { height:clamp(120px,20.6vh,202px) }
+#maps span:not(:last-child) { color:#fff3ae; font-size:.82em }
+#crew .pick { gap:.1em }
+#crew .pick canvas { height:clamp(47px,10vh,112px) }
+#crew .pick span:not(:last-child) { font-size:.92em; color:#9dffef }
+#crew small { display:block; font-size:.73em; color:#e1efff; line-height:1; margin-bottom:.12em }
+#guide .guide-row svg { width:1.65em; height:1.6em; justify-self:center; shape-rendering:crispEdges }
+#guide { width:min(92vw,490px); font-size:clamp(19px,min(3vh,5.8vw),27px); padding:.85em 1em 1em }
+@media(max-height:650px) and (min-height:541px) {
+  #guide .guide-row { margin:.4em 0 }
+  #guide h2 { margin-bottom:.2em }
+  #guide { padding:.75em .7em .86em }
+  #crew .pick canvas { height:46px }
+  .pick-grid { margin:.46em auto }
+  #maps canvas.foe { height:34px }
+  dialog.picker { padding:.72em .58em; font-size:19px }
+}
+@media(max-height:540px) {
+  #maps .pick { height:clamp(106px,34vh,162px) }
+  #maps canvas.foe { height:clamp(31px,11vh,56px) }
+  #guide { width:min(94vw,720px); font-size:clamp(15px,5.2vh,20px); padding:.54em .8em .72em }
+  #guide .guide-row { margin:.15em 0 }
+  #guide[open] { gap:.15em .8em }
+  dialog.picker { font-size:clamp(16px,min(3.2vw,5vh),21px); padding:.58em .6em }
+  #crew .pick canvas { height:clamp(37px,15vh,66px) }
+  #endPanel { font-size:clamp(16px,5.25vh,20px) }
+  .modes { margin-top:.1em }
+}
